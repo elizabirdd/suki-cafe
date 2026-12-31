@@ -1,0 +1,12 @@
+import '@fontsource/klee-one/latin-600.css';
+import '@fontsource/shippori-mincho/latin-600.css';
+import '@fontsource/shippori-mincho/latin-700.css';
+import '@fontsource/zen-maru-gothic/latin-500.css';
+import '@fontsource/zen-maru-gothic/latin-700.css';
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { App } from './App';
+import { StoreProvider } from './lib/store';
+import './styles.css';
+
+createRoot(document.getElementById('root')!).render(<StrictMode><StoreProvider><App /></StoreProvider></StrictMode>);
