@@ -1,3 +1,5 @@
+import '@fontsource/dm-mono/latin-400.css';
+import '@fontsource/dm-mono/latin-500.css';
 import '@fontsource-variable/hanken-grotesk/wght.css';
 import '@fontsource/klee-one/latin-600.css';
 import '@fontsource/shippori-mincho/latin-600.css';

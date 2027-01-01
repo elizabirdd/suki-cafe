@@ -66,8 +66,7 @@ h2 small, h3 small { font: 500 .9375rem/1.4 var(--body); color: var(--soft); mar
 .real .pet .tag { top: calc(100% + 2px); }
 @media (max-aspect-ratio: 4/5) { .real .pet .tag { top: calc(100% + 34px); } .real .learn .tag { top: auto; bottom: calc(100% + 2px); } .real .tag { font-size: .8125rem; } }
 @media (min-aspect-ratio: 4/5) { .real .board .tag { left: 26%; } }
-@media (min-aspect-ratio: 4/5) { .real .learn .tag { left: 105%; } .real .tablet-spot .tag { left: 32%; } }
-@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 3/2) { .real .learn .tag em { display: none; } }
+@media (min-aspect-ratio: 4/5) { .real .learn .tag, .real .links .tag { top: auto; bottom: calc(100% + 4px); } .real .learn .tag { bottom: calc(100% + 24px); } }
 .is-entering .tag, .is-waiting .spot { opacity: 0; }
 .soon { position: absolute; inset: 0; display: grid; place-items: center; color: #3b342a; font-weight: 700; }
 .sparkles { position: absolute; inset: 0; pointer-events: none; }

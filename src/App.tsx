@@ -2,7 +2,7 @@ import { Bone, BookOpenText, DoorOpen, GearSix, Key, NotePencil, Signpost, Squar
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { group, notices } from './lib/board';
 import { useCalendar } from './lib/calendar';
-import { away, fmtDay, weekOf } from './lib/dates';
+import { away, DAYS, fmtClock, fmtDay, weekOf } from './lib/dates';
 import { petState } from './lib/pet';
 import { db, previewOnly, useStore } from './lib/store';
 import { parseTheme, SPOTS, themeVars, type Spot, type Theme } from './lib/theme';
@@ -70,7 +70,7 @@ export function App() {
     const fill: Record<string, string> = {};
     soon.forEach((n, i) => { fill[`next${i + 1}`] = clip(n.from && n.kind === 'task' ? `${n.from} ${n.title}` : n.title, 23); fill[`when${i + 1}`] = `${fmtDay(n.when)}, ${away(n.when)}`; });
     if (!soon.length) fill.next1 = 'Nothing due';
-    mods.slice(0, 4).forEach((m, i) => { fill[`mod${i + 1}`] = clip(m.code, 12); });
+    mods.slice(0, 7).forEach((m, i) => { fill[`mod${i + 1}`] = clip(m.code, 12); fill[`modname${i + 1}`] = m.name; if (m.day !== null) fill[`modwhen${i + 1}`] = `${DAYS[m.day].slice(0, 3)} ${fmtClock(m.start)}`; });
     if (!mods.length) fill.mod1 = 'Add yours';
     [...sites, ...mods.map((m) => m.code)].slice(0, 5).forEach((s, i) => { fill[`link${i + 1}`] = clip(s, 9); });
     data.jots.filter((j) => !j.done).slice(0, 5).forEach((j, i) => { fill[`jot${i + 1}`] = clip(j.text, 22); });

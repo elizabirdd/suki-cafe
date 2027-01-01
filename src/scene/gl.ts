@@ -56,11 +56,12 @@ export class Painter {
     gl.useProgram(prog); this.m = gl.getUniformLocation(prog, 'm')!; this.a = gl.getUniformLocation(prog, 'a')!; this.shift = gl.getUniformLocation(prog, 'shift')!;
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   }
-  texture(from: TexImageSource): WebGLTexture {
+  texture(from: TexImageSource, full = false): WebGLTexture {
     const { gl } = this; const tex = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, from); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+    const fine = gl.getExtension('EXT_texture_filter_anisotropic'); if (fine) gl.texParameterf(gl.TEXTURE_2D, fine.TEXTURE_MAX_ANISOTROPY_EXT, 4); // keeps tilted print readable
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, full ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE); // a picture of the whole view carries on past its edge instead of smearing
     return tex;
   }
   private mesh(points: number[], index: number[]): Mesh {
@@ -84,7 +85,7 @@ export class Painter {
       if (u[1] < u0 && u0 > 0.001 || u[0] > u1 && u1 < 0.999 || v[1] < v0 && v0 > 0.001 || v[0] > v1 && v1 < 0.999) continue;
       const a = j * row + i; index.push(a, a + row, a + 1, a + 1, a + row, a + row + 1);
     }
-    return { ...this.mesh(pts, index), name: l.name, tex: this.texture(image) };
+    return { ...this.mesh(pts, index), name: l.name, tex: this.texture(image, u0 <= 0 && v0 <= 0 && u1 >= 1 && v1 >= 1) };
   }
   quad(name: string, [a, b, c, d]: number[][], image: TexImageSource): Layer {
     return { ...this.mesh([...a, 0, 0, ...b, 1, 0, ...c, 0, 1, ...d, 1, 1], [0, 2, 1, 1, 2, 3]), name, tex: this.texture(image) };

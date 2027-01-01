@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { SPOTS, type Spot } from '../lib/theme';
 import viewsJson from './cafe/views.json';
 import { matrix, Painter, point, project, type Cam, type Layer, type View } from './gl';
+import { loadFood, poster, till } from './prints';
 import type { Fill, StageProps } from './Stage';
 
 const VIEWS = viewsJson as unknown as Record<string, View>;
@@ -29,31 +30,12 @@ function write(name: string, c: HTMLCanvasElement, fill: Fill, tall: boolean) {
       g.fillStyle = 'rgba(250,246,234,.95)'; fit(what, 54 * s, tall ? w - 48 : w * 0.6); g.fillText(what, 24, y);
       if (when) { g.fillStyle = 'rgba(244,203,132,.95)'; fit(when, 38 * s, tall ? w - 48 : w * 0.34); g.textAlign = tall ? 'left' : 'right'; g.fillText(when, tall ? 24 : w - 24, tall ? y + 46 * s : y); g.textAlign = 'left'; }
     }
-  } else if (name === 'menu') {
-    g.fillStyle = '#2f2a24'; g.textAlign = 'center'; fit('Modules', 74, w * 0.8); g.fillText('Modules', w / 2, 120); g.fillRect(w * 0.3, 148, w * 0.4, 3);
-    for (let i = 1; i <= 4; i++) { const t = fill[`mod${i}`]; if (t) { fit(t, 64, w * 0.84, 400); g.fillText(t, w / 2, 150 + i * 98); } }
-    g.textAlign = 'left';
-  } else if (name === 'tablet') order(g, w, h);
+  } else if (name === 'menu') poster(g, w, h, fill);
+  else if (name === 'tablet') till(g, w, h);
   else if (name === 'notepad') {
     g.strokeStyle = 'rgba(80,110,140,.35)'; g.lineWidth = 2; for (let y = 90; y < h; y += 62) { g.beginPath(); g.moveTo(20, y); g.lineTo(w - 20, y); g.stroke(); }
     g.fillStyle = '#37414d'; for (let i = 1; i <= 5; i++) { const t = fill[`jot${i}`]; if (t) { g.font = `600 40px ${hand}`; g.fillText(t, 26, 82 + (i - 1) * 62, w - 46); } }
   }
-}
-
-/** What the tablet shows while nobody is using it: the café's till, ready to take an order. */
-function order(g: CanvasRenderingContext2D, w: number, h: number) {
-  const sans = "'Hanken Grotesk Variable', system-ui, sans-serif", u = w / 1000, box = (x: number, y: number, bw: number, bh: number, r: number, c: string) => { g.fillStyle = c; g.beginPath(); g.roundRect(x * u, y * u, bw * u, bh * u, r * u); g.fill(); };
-  const text = (t: string, x: number, y: number, size: number, c: string, weight = 600, align: CanvasTextAlign = 'left') => { g.fillStyle = c; g.textAlign = align; g.font = `${weight} ${size * u}px ${sans}`; g.fillText(t, x * u, y * u); };
-  g.fillStyle = '#eceff0'; g.fillRect(0, 0, w, h); text('New order', 34, 66, 42, '#15191b', 700);
-  ['Drinks', 'Food', 'Sweets'].forEach((t, i) => { box(290 + i * 124, 28, 114, 48, 24, i ? '#dbe0e2' : '#15191b'); text(t, 347 + i * 124, 60, 24, i ? '#3c4447' : '#fff', 600, 'center'); });
-  const H = h / u, gh = (H - 104 - 28) / 3;
-  [['Flat white', '5.50', '#c8b6a4'], ['Matcha', '6.50', '#a9c08a'], ['Hojicha', '6.00', '#b59a86'], ['Cold brew', '6.00', '#8f8a86'], ['Yuzu soda', '5.00', '#d9d58c'], ['Earl grey', '4.50', '#a7b6c4'], ['Milk tea', '5.00', '#cdb9a8'], ['Cocoa', '5.50', '#a58577'], ['Oat latte', '6.50', '#d3cabb']].forEach(([t, p, c], i) => {
-    const x = 34 + (i % 3) * 208, y = 104 + Math.floor(i / 3) * gh; box(x, y, 196, gh - 12, 18, '#fff'); box(x + 10, y + 10, 176, gh - 88, 12, c);
-    g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc((x + 98) * u, (y + 10 + (gh - 88) / 2) * u, Math.min(38, (gh - 100) / 2) * u, 0, 7); g.fill(); g.fillStyle = c; g.beginPath(); g.arc((x + 98) * u, (y + 10 + (gh - 88) / 2) * u, Math.min(28, (gh - 120) / 2) * u, 0, 7); g.fill();
-    text(t, x + 14, y + gh - 48, 24, '#15191b'); text(p, x + 14, y + gh - 23, 20, '#667074', 500);
-  });
-  box(668, 0, 332, H, 0, '#fff'); text('Table 4', 696, 66, 34, '#15191b', 700); [['1  Flat white', '5.50'], ['1  Matcha', '6.50'], ['2  Dog biscuit', '4.00']].forEach(([a, p], i) => { text(a, 696, 136 + i * 56, 25, '#2b3235', 500); text(p, 972, 136 + i * 56, 25, '#2b3235', 500, 'right'); });
-  g.strokeStyle = '#d5dadc'; g.lineWidth = 2 * u; g.beginPath(); g.moveTo(696 * u, (H - 158) * u); g.lineTo(972 * u, (H - 158) * u); g.stroke(); text('Total', 696, H - 114, 28, '#15191b', 700); text('16.00', 972, H - 114, 28, '#15191b', 700, 'right'); box(696, H - 88, 276, 62, 31, '#2f6f68'); text('Send order', 834, H - 48, 27, '#fff', 700, 'center'); g.textAlign = 'left';
 }
 
 const load = async (url: string) => { const img = new Image(); img.decoding = 'async'; img.src = url; await img.decode(); return img; };
@@ -81,11 +63,11 @@ export function Scene3D({ theme, place, vars, fill, pet, tags, onDoor, onSpot, q
       const had = sets.get(k); if (had) return had;
       const v = VIEWS[k];
       const job = Promise.all(v.layers.map((l) => load(file(`${k}-${l.name}`)))).then(async (images) => {
-        await Promise.all([document.fonts?.load("600 40px 'Klee One'"), document.fonts?.load("600 40px 'Hanken Grotesk Variable'")]).catch(() => {});
+        await Promise.all([document.fonts?.load("600 40px 'Klee One'"), document.fonts?.load("600 40px 'Hanken Grotesk Variable'"), document.fonts?.load("400 40px 'DM Mono'"), document.fonts?.load("500 40px 'DM Mono'"), loadFood()]).catch(() => {});
         const layers: Layer[] = [];
         for (const [i, l] of v.layers.entries()) { if (stop) break; layers.push(painter.layer(v, l, images[i])); await new Promise((r) => setTimeout(r)); } // one at a time, so the page stays responsive
         const quads = new Map(Object.entries(v.quads).map(([n, q]) => {
-          const c = document.createElement('canvas'), len = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); c.width = n === 'board' ? (k.endsWith('tall') ? 900 : 1300) : n === 'tablet' ? 1000 : 480; c.height = Math.round((c.width * len(q[0], q[2])) / len(q[0], q[1]));
+          const c = document.createElement('canvas'), len = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); c.width = n === 'board' ? (k.endsWith('tall') ? 900 : 1300) : n === 'tablet' ? 1400 : n === 'menu' ? 900 : 480; c.height = Math.round((c.width * len(q[0], q[2])) / len(q[0], q[1]));
           return [n, { canvas: c, layer: painter.quad(n, q, c) }] as const;
         }));
         const ready = { key: k, view: v, layers, quads }; sets.set(k, ready); text(ready); return ready;
@@ -117,7 +99,7 @@ export function Scene3D({ theme, place, vars, fill, pet, tags, onDoor, onSpot, q
       for (const l of r.layers) {
         if ((l.name === 'dirty') !== (now.pet === 'dirty') && (l.name === 'dirty' || l.name === 'clean')) continue;
         painter.draw(l, m, alpha, l.name === 'door' ? [slide, 0, 0] : undefined);
-        for (const [n, q] of r.quads) if ((n === 'board' ? 'room' : n === 'tablet' ? n : 'things') === l.name) painter.draw(q.layer, m, alpha);
+        for (const [n, q] of r.quads) if ((n === 'board' ? 'room' : where === 'outside' ? 'bar' : n === 'tablet' ? n : 'things') === l.name) painter.draw(q.layer, m, alpha);
       }
       for (const b of el.querySelectorAll<HTMLElement>('.spot')) {
         const spot = r.view.spots[b.dataset.spot as Spot]; if (!spot) continue; const [u0, v0, u1, v1] = spot.box, a = project(m, point(r.view, u0, v0, spot.z)), z = project(m, point(r.view, u1, v1, spot.z));

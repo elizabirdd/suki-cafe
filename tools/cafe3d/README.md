@@ -10,7 +10,9 @@ python build.py inside wide work renders/inside-wide 1 48     # full size, 10 to
 python pack.py renders work ../../src/scene/cafe
 ```
 
-`work` also needs the pet: `clean.png`, `dirty.png` (cut out, see-through) and `clean_z.png`, `dirty_z.png` (depth, white is near).
+`work` also needs the pet: `clean.png`, `dirty.png` (cut out, see-through) and `clean_z.png`, `dirty_z.png` (depth, white is near). About 1,300 pixels wide looks sharp. Keep the fur at the edge soft and half see-through, and clean the old background's colour out of it, or the pet looks like a sticker.
+
+`food.py` photographs the drinks and sweets shown on the till and the A-frame menu: `python food.py work ../../src/scene/food.webp`.
 
 `grade.py` sets the colour mood while packing. For a warmer or cooler café, change its three numbers and pack again. No new render is needed.
 

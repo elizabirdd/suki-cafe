@@ -5,7 +5,7 @@ A semester planner that looks like a real corner café, in 3D. Slide the door op
 | On the counter | What it opens |
 | --- | --- |
 | Tablet | The overview: what is due, module work done, this week's classes, clubs, study streak and wash day on one screen, with a way into everything else |
-| Menu | Your semester tracker: this week's timetable, and a page per module with 14 weeks of work, marks, exam or presentation day, people and links. While it is empty it asks a few questions, packs your course outlines into a zip, and writes the prompt that has Claude build it |
+| A-frame menu | Your semester tracker: this week's timetable, and a page per module with 14 weeks of work, marks, exam or presentation day, people and links. While it is empty it asks a few questions, packs your course outlines into a zip, and writes the prompt that has Claude build it |
 | Chalkboard | Every deadline and event, nearest first, with your Apple Calendar mixed in. The next three are written on the board itself |
 | The dog | Last grooming and last bath. Three weeks without either, and the dog gets grubby |
 | Notebook | One tab per club. Dump a messy paragraph and it becomes a checklist, dates included |
