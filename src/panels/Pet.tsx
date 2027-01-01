@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { away, fmtDay, fromDay, toDay } from '../lib/dates';
 import { petState } from '../lib/pet';
 import { useStore } from '../lib/store';
-import { cleanArt } from '../lib/theme';
+import { cleanArt, type Theme } from '../lib/theme';
+import { petPicture } from '../scene/Scene3D';
 import { Choice, Text } from '../ui';
 
 /** Shrinks a photo in the browser so it is small enough to keep with the settings. */
@@ -15,7 +16,7 @@ export async function shrink(file: File, size = 520): Promise<string> {
   return canvas.toDataURL('image/jpeg', 0.82);
 }
 
-export function Pet({ art, openSettings }: { art: string; openSettings: () => void }) {
+export function Pet({ theme, openSettings }: { theme: Theme; openSettings: () => void }) {
   const { data, add, remove } = useStore();
   const { profile } = data;
   const s = petState(data);
@@ -26,7 +27,7 @@ export function Pet({ art, openSettings }: { art: string; openSettings: () => vo
   const span = profile.care_days % 7 ? `${profile.care_days} days` : `${profile.care_days / 7} week${profile.care_days === 7 ? '' : 's'}`;
   return (
     <div className={`pet pet-is-${s.mood}`}>
-      <div className="portrait">{profile.pet_photo ? <img src={profile.pet_photo} alt={name} /> : <span className="art" dangerouslySetInnerHTML={{ __html: cleanArt(art, 'pp-') }} />}</div>
+      <div className="portrait">{profile.pet_photo ? <img src={profile.pet_photo} alt={name} /> : theme.scene === '3d' ? <img className="cutout" src={petPicture(s.mood === 'dirty')} alt={name} /> : <span className="art" dangerouslySetInnerHTML={{ __html: cleanArt(theme.inside.objects.pet.art, 'pp-') }} />}</div>
       <div>
         <h2>{name}</h2>
         {s.mood === 'dirty' && <p className="alert" role="status"><b>{name} is due a wash.</b> It has been {s.days} days, and the limit you set is {span}.</p>}

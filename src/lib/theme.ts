@@ -19,6 +19,8 @@ export const FONTS: Record<string, string> = {
   mono: "ui-monospace, Menlo, Consolas, monospace",
 };
 export type Theme = {
+  /** The ray traced café is built in. Theme files are always drawings. */
+  scene?: '3d';
   format: 'semester-cafe-theme-1'; id: string; name: string; blurb: string; dark: boolean;
   colors: Colors; fonts: { display: string; body: string; hand: string };
   words: Record<Spot | 'door', string>;
@@ -101,7 +103,7 @@ export function parseTheme(text: string): { theme: Theme } | { problems: string[
   if (problems.length) return { problems };
   return {
     theme: {
-      ...t, id: 'custom', name: t.name.slice(0, 60), blurb: String(t.blurb ?? '').slice(0, 160), dark: !!t.dark,
+      ...t, scene: undefined, id: 'custom', name: t.name.slice(0, 60), blurb: String(t.blurb ?? '').slice(0, 160), dark: !!t.dark,
       fonts: { display: FONTS[t.fonts?.display] ? t.fonts.display : 'maru', body: FONTS[t.fonts?.body] ? t.fonts.body : 'maru', hand: FONTS[t.fonts?.hand] ? t.fonts.hand : 'klee' },
       words: Object.fromEntries(['door', ...SPOTS].map((k) => [k, String(t.words?.[k as Spot] ?? k).slice(0, 24)])) as Theme['words'],
     },

@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { dojo } from './dojo';
-import { emptyData, emptyProfile, sampleData, uid } from './sample';
+import { emptyData, emptyProfile, sampleData, uid, withoutModules } from './sample';
 import type { Data, Profile, TableName, Tables } from './types';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -28,7 +28,7 @@ type Store = {
   setProfile: (change: Partial<Profile>) => void;
   say: (text: string, undo?: () => void) => void;
   hush: () => void;
-  look: () => void; leaveSample: () => void; replaceAll: (data: Data) => void; signOut: () => void; retry: () => void;
+  look: () => void; leaveSample: () => void; showExample: () => void; replaceAll: (data: Data) => void; signOut: () => void; retry: () => void;
 };
 const Ctx = createContext<Store | null>(null);
 export const useStore = () => useContext(Ctx)!;
@@ -64,7 +64,7 @@ async function readRemote(client: SupabaseClient): Promise<Data> {
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<Data>(() => (db || previewOnly ? sampleData() : readLocal()));
+  const [data, setData] = useState<Data>(() => (db ? sampleData() : previewOnly ? withoutModules(sampleData()) : readLocal()));
   const [mode, setMode] = useState<Mode>(db ? 'loading' : previewOnly ? 'visitor' : 'local');
   const [toast, setToast] = useState<Toast | null>(null);
   const ref = useRef(data);
@@ -162,6 +162,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       look() { modeRef.current = 'visitor'; setMode('visitor'); ref.current = sampleData(); setData(ref.current); },
       leaveSample() { modeRef.current = 'local'; setMode('local'); ref.current = readLocal(); setData(ref.current); },
+      showExample() { ref.current = sampleData(); setData(ref.current); },
       replaceAll(next) { commit(next); },
       signOut() { void db?.auth.signOut({ scope: 'local' }); },
       retry() { setMode('loading'); void load(); },

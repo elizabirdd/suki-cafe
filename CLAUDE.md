@@ -14,7 +14,10 @@ Do the steps yourself wherever you have the tools, and ask only for what you can
    - Leave the `VITE_DOJO_*` lines empty unless they run their own Module Dojo. The keepsake on the shelf then opens any learning app they link in Settings.
 3. **Claim it.** The first account to sign in owns the café, so have them open the app, choose Sign in → First time here, right after it goes online.
 4. **Put it online.** Push to their own GitHub repository, import it in Vercel, and add the same variables there. Vite reads them while building, so redeploy after changing one.
-5. **First launch.** The app asks for a theme, the term dates, the pet and clubs. For their own look, point them to Settings → Theme → Make my own.
+5. **Their pet on the counter.** The dog in the 3D café belongs to the person who made this app, so offer to swap it for theirs. Ask for two photos of the whole animal: one happy, one glum. Never use a photo's other people or surroundings.
+   - Cut each one out on this computer as `clean.png` and `dirty.png` with see-through backgrounds (for example with `rembg`), paint a little mud on the second, and make a greyscale depth picture of each, `clean_z.png` and `dirty_z.png`, white for near (any depth model, or plain grey).
+   - Follow the steps in `tools/cafe3d/README.md`. Only the two pet layers and the view through the window need rendering again.
+6. **First launch.** The app asks for a theme, the term dates, the pet and clubs. For their own look, point them to Settings → Theme → Make my own.
 
 Never ask for a password, and never commit `.env.local`.
 
@@ -23,5 +26,7 @@ Never ask for a password, and never commit `.env.local`.
 - `npm run build` type-checks and builds. `npm test` runs the tests.
 - Dates: `term_start` and grooming days are plain `YYYY-MM-DD` in the person's own time zone. Use `fromDay`/`toDay` from `src/lib/dates.ts`, not `new Date('YYYY-MM-DD')`, which is UTC.
 - A new field needs three edits: `src/lib/types.ts`, a new migration, and the sample data in `src/lib/sample.ts`.
+- The 3D café: `tools/cafe3d/build.py` is the model, `pack.py` turns renders into `src/scene/cafe/`. Don't edit files in `src/scene/cafe/` by hand.
+- The tracker file: `src/lib/tracker.ts` holds both the prompt and the checks on what comes back. Change them together. Its name on screen is the `TRACKER` constant.
 - Theme format: if you change `src/lib/theme.ts`, change the prompt in `src/themes/prompt.ts` to match. A test checks the built-in themes against the same rules as uploaded ones.
 - Colours come from theme variables (`--paper`, `--ink`, `--accent` …). Don't hard-code one in `src/styles.css`.

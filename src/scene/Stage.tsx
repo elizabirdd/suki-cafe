@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from '
 import { cleanArt, SPOTS, TALL, WIDE, type Box, type Spot, type Theme } from '../lib/theme';
 
 export type Fill = Record<string, string>;
-type Props = {
+export type StageProps = {
   theme: Theme; place: 'outside' | 'inside'; vars: Record<string, string>; fill: Fill; pet: 'clean' | 'dirty' | 'unknown';
   learn: 'none' | 'started' | 'done'; tags: Partial<Record<Spot, { text: string; alert?: boolean }>>;
   onDoor: () => void; onSpot: (spot: Spot) => void; quiet: boolean;
@@ -21,7 +21,7 @@ export function useCleanTheme(theme: Theme) {
 
 const Art = ({ html }: { html: string }) => useMemo(() => <span className="art" dangerouslySetInnerHTML={{ __html: html }} />, [html]);
 
-export function Stage({ theme, place, vars, fill, pet, learn, tags, onDoor, onSpot, quiet }: Props) {
+export function Stage({ theme, place, vars, fill, pet, learn, tags, onDoor, onSpot, quiet }: StageProps) {
   const root = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: innerWidth, h: innerHeight });
   const [opening, setOpening] = useState(false);

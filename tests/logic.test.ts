@@ -7,6 +7,8 @@ import { petState } from '../src/lib/pet';
 import { buildRoutine, STARTER_ROUTINE } from '../src/lib/routine';
 import { emptyData, emptyProfile, sampleData } from '../src/lib/sample';
 import { parseTheme } from '../src/lib/theme';
+import { buildPrompt, makeZip, parseTracker, type Answers } from '../src/lib/tracker';
+import { strFromU8, unzipSync } from 'fflate';
 import { THEMES } from '../src/themes';
 import { calendarResponse, checkUrl, readCalendar } from '../server/ics';
 
@@ -128,4 +130,42 @@ it('sums up Module Dojo progress', () => {
   const l = summarise({ courses: { is112: { of: 86, done: 1, title: 'IS112 Data Management', next: 'is112/metadata-describes-data', sections: [['a', 'b', 'data/db-basics', []]] } } }, { data: '2027-04-29' }, [on(12), on(11), on(9)], now);
   expect(l).toMatchObject({ streak: 2, today: 0, week: 3, minutes: 3 });
   expect(l.courses[0]).toMatchObject({ code: 'IS112', title: 'Data Management', next: 'Metadata describes data', examOn: '2027-04-29' });
+});
+
+describe('tracker builder', () => {
+  const answers: Answers = { modules: [{ code: 'IS112', name: 'Data Management', section: 'G3', day: '1', start: '08:15', end: '11:30', venue: 'SR 2-1', exam: 'yes', presentation: '', notes: 'Quiz\nevery week' }], extras: [{ name: 'Fintech club', role: 'Member', when: '', notes: '' }] };
+  const file = { format: 'semester-cafe-tracker-1', term: { name: 'T2', start: '2027-01-11', weeks: 14, recess_week: 8 }, questions: ['IS112: quiz 2 has no date'], modules: [{ code: 'IS112', name: 'Data Management', day: 1, start: '8:15', end: '11:30', exam: { at: '2027-04-29T13:00' }, presentation: null, weights: [{ label: 'Exam', percent: 40 }], links: [{ title: 'bad', url: 'javascript:alert(1)' }, { title: 'ok', url: 'https://example.com' }], topics: { 1: 'Intro' }, tasks: [{ week: 2, title: 'Quiz 1', due: '2027-01-20T23:59', graded: true, weight: 5, category: 'Quiz' }] }], clubs: [{ name: 'Fintech club', role: 'Member', todos: [{ text: 'Book a room', due: null }] }] };
+
+  it('puts every answer and file in the prompt', () => {
+    const text = buildPrompt(answers, profile, ['course-outlines/IS112/outline.pdf']);
+    for (const part of ['IS112 - Data Management', 'Monday 08:15 to 11:30', 'Exam: yes', 'Presentation: not sure', 'Quiz / every week', 'Fintech club', '2027-01-11', 'course-outlines/IS112/outline.pdf', 'semester-cafe-tracker-1']) expect(text).toContain(part);
+  });
+  it('packs the prompt and the outlines, keeping files that share a name', async () => {
+    const f = (t: string) => new File([t], 'outline.pdf');
+    const out = unzipSync(await makeZip(answers, profile, [{ file: f('one'), of: 'IS112' }, { file: f('two'), of: 'IS112' }, { file: new File(['x'], '../../evil.pdf'), of: '' }]));
+    expect(Object.keys(out).sort()).toEqual(['answers.json', 'course-outlines/IS112/outline (2).pdf', 'course-outlines/IS112/outline.pdf', 'course-outlines/Other/evil.pdf', 'prompt.txt']);
+    expect(strFromU8(out['course-outlines/IS112/outline (2).pdf'])).toBe('two');
+    expect(strFromU8(out['prompt.txt'])).toContain('outline (2).pdf');
+  });
+  it('reads the file Claude makes, even inside a code fence', () => {
+    const r = parseTracker('```json\n' + JSON.stringify(file) + '\n```', profile);
+    if (!('built' in r)) throw new Error(r.problems.join());
+    const [{ module, tasks }] = r.built.modules;
+    expect(module).toMatchObject({ code: 'IS112', start: '08:15', has_exam: true, has_presentation: false, links: [{ title: 'ok', url: 'https://example.com/' }] });
+    expect(local(module.exam_at)).toEqual([2027, 4, 29, 13, 0]);
+    expect(local(tasks[0].due_at)).toEqual([2027, 1, 20, 23, 59]);
+    expect(r.built.clubs[0].todos[0].text).toBe('Book a room');
+    expect(r.built.questions).toHaveLength(1);
+  });
+  it('the example in the prompt is itself a valid file', () => {
+    const text = buildPrompt(answers, profile, []), from = text.indexOf('{\n  "format"');
+    expect(parseTracker(text.slice(from, text.indexOf('\n}\n', from) + 2), profile)).toHaveProperty('built');
+  });
+  it('explains what is wrong', () => {
+    const bad = structuredClone(file) as never as { term: { start: string }; modules: { tasks: { due: string }[] }[] };
+    bad.term.start = '2027-01-12'; bad.modules[0].tasks[0].due = '2027-02-30T10:00';
+    const r = parseTracker(JSON.stringify(bad), profile);
+    expect('problems' in r && r.problems).toEqual(['term.start: 2027-01-12 is a Tuesday. It should be the Monday of week 1.', 'IS112, "Quiz 1": "2027-02-30T10:00" is not a date like 2027-01-15T23:59.']);
+    expect(parseTracker('hello', profile)).toHaveProperty('problems');
+  });
 });

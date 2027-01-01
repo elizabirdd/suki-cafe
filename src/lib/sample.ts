@@ -6,11 +6,14 @@ export const uid = () => crypto.randomUUID();
 
 export function emptyProfile(now = new Date()): Profile {
   return {
-    theme_id: 'kissaten', custom_theme: null, term_name: '', term_start: nextMonday(now), term_weeks: 14, recess_week: 8,
+    theme_id: 'sunlit', custom_theme: null, term_name: '', term_start: nextMonday(now), term_weeks: 14, recess_week: 8,
     pet_name: '', pet_photo: '', pet_coat: 'red', care_days: 21, calendar_url: '', learn_url: '', clubs: [], skip_outside: false, onboarded: false,
   };
 }
 export const emptyData = (): Data => ({ modules: [], tasks: [], events: [], care: [], jots: [], links: [], profile: emptyProfile() });
+
+/** The preview starts here, so the tracker builder has something to build. The board still has a few dates on it. */
+export const withoutModules = (d: Data): Data => ({ ...d, modules: [], tasks: [] });
 
 /** The visitor's view: an invented student in the middle of an invented term. */
 export function sampleData(now = new Date()): Data {

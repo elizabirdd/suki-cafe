@@ -4,6 +4,7 @@ import { addDays, away, classDate, DAYS, fmtClock, fmtDay, fmtDue, fromInput, to
 import { useStore } from '../lib/store';
 import type { Module, Task } from '../lib/types';
 import { Check, Field, Out, Text, webUrl } from '../ui';
+import { Builder } from './Builder';
 import { ModuleForm } from './ModuleForm';
 
 const CATEGORIES = ['Reading', 'Quiz', 'Assignment', 'Participation', 'Lab', 'Project', 'Exam', 'Other'];
@@ -150,7 +151,7 @@ function ModulePage({ m, onEdit }: { m: Module; onEdit: () => void }) {
 }
 
 export function Menu({ sub, go }: { sub: string; go: (sub: string) => void }) {
-  const { data } = useStore();
+  const { data, mode, showExample } = useStore();
   const [editing, setEditing] = useState(false);
   const modules = [...data.modules].sort((a, b) => a.position - b.position || a.code.localeCompare(b.code));
   const m = modules.find((x) => x.id === sub);
@@ -158,13 +159,13 @@ export function Menu({ sub, go }: { sub: string; go: (sub: string) => void }) {
   if (m && editing) return <ModuleForm module={m} onDone={(id) => { setEditing(false); if (!data.modules.some((x) => x.id === id)) go(''); }} />;
   return (
     <>
-      <nav className="mods" aria-label="Modules">
+      {modules.length > 0 && <nav className="mods" aria-label="Modules">
         <button aria-current={!m || undefined} onClick={() => go('')}>This week</button>
         {modules.map((x) => <button key={x.id} aria-current={x === m || undefined} onClick={() => { setEditing(false); go(x.id); }}>{x.code}</button>)}
         <button className="add" onClick={() => go('new')}><Plus /> Module</button>
-      </nav>
+      </nav>}
       {m ? <ModulePage key={m.id} m={m} onEdit={() => setEditing(true)} /> : modules.length ? <Overview go={go} /> : (
-        <div className="empty"><h2>No modules yet</h2><p>Add your first one. It asks for the class time, whether there is an exam or a presentation, and what repeats every week, then fills in the whole term.</p><button className="main" onClick={() => go('new')}>Add a module</button></div>
+        <Builder byHand={() => go('new')} example={mode === 'visitor' ? showExample : undefined} />
       )}
     </>
   );

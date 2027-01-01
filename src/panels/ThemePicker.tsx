@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { cleanArt, parseTheme, themeVars, type Theme } from '../lib/theme';
 import { useStore } from '../lib/store';
+import scenePreview from '../scene/cafe/preview.webp';
 import { THEMES } from '../themes';
 import { THEME_PROMPT } from '../themes/prompt';
 
 const Preview = ({ theme }: { theme: Theme }) => {
+  if (theme.scene === '3d') return <span className="preview" aria-hidden="true"><img src={scenePreview} alt="" /></span>;
   const [x, y, w, h] = theme.outside.door.wide;
   return (
     <span className="preview" style={themeVars(theme) as React.CSSProperties} aria-hidden="true">

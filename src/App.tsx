@@ -16,6 +16,7 @@ import { Pet } from './panels/Pet';
 import { Settings } from './panels/Settings';
 import { SignIn } from './panels/SignIn';
 import { Welcome } from './panels/Welcome';
+import { Scene3D } from './scene/Scene3D';
 import { Stage } from './scene/Stage';
 import { themeById } from './themes';
 import { COATS } from './themes/shiba';
@@ -71,6 +72,7 @@ export function App() {
     mods.slice(0, 4).forEach((m, i) => { fill[`mod${i + 1}`] = clip(m.code, 12); });
     if (!mods.length) fill.mod1 = 'Add yours';
     [...sites, ...mods.map((m) => m.code)].slice(0, 5).forEach((s, i) => { fill[`link${i + 1}`] = clip(s, 9); });
+    data.jots.filter((j) => !j.done).slice(0, 5).forEach((j, i) => { fill[`jot${i + 1}`] = clip(j.text, 22); });
     const open = data.jots.filter((j) => !j.done).length;
     const now = g.late.length ? { text: `${g.late.length} late`, alert: true } : g.today.length ? { text: `${g.today.length} today` } : undefined;
     const tags: Partial<Record<Spot, { text: string; alert?: boolean }>> = {
@@ -107,9 +109,10 @@ export function App() {
   if (mode === 'loading') return <div className="wait" role="status">Opening the café…</div>;
   if (mode === 'broken') return <div className="wait"><h1>The café could not reach its database</h1><p>Nothing is lost. Check your connection, or whether the Supabase project is paused.</p><button className="main" onClick={retry}>Try again</button></div>;
 
+  const Scene = theme.scene === '3d' ? Scene3D : Stage;
   return (
     <>
-      <Stage theme={theme} place={place} vars={vars} fill={fill} tags={tags} pet={pet.mood} learn={learnState} quiet={!!view || needsWelcome} onDoor={() => go('counter')} onSpot={(s) => go(s)} />
+      <Scene theme={theme} place={place} vars={vars} fill={fill} tags={tags} pet={pet.mood} learn={learnState} quiet={!!view || needsWelcome} onDoor={() => go('counter')} onSpot={(s) => go(s)} />
       {!needsWelcome && !view && (
         <div className="corner">
           {mode === 'visitor' && <p>Sample data{previewOnly ? ' preview' : <>. {db ? <button className="link" onClick={() => go('signin')}>Sign in</button> : <button className="link" onClick={leaveSample}>Set up mine</button>}</>}</p>}
@@ -131,7 +134,7 @@ export function App() {
               {view === 'notepad' && <Notepad sub={route.sub} go={(s) => go('notepad', s)} openSettings={() => go('settings')} />}
               {view === 'links' && <Links go={(id) => go('menu', id)} />}
               {view === 'learn' && <Learn learning={learning} openSettings={() => go('settings')} />}
-              {view === 'pet' && <Pet art={theme.inside.objects.pet.art} openSettings={() => go('settings')} />}
+              {view === 'pet' && <Pet theme={theme} openSettings={() => go('settings')} />}
               {view === 'settings' && <Settings calendar={calendar} onSignIn={() => go('signin')} />}
               {view === 'signin' && db && <SignIn onDone={() => go('counter')} />}
             </div>
