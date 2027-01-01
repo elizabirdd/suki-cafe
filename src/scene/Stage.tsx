@@ -68,7 +68,7 @@ export function Stage({ theme, place, vars, fill, pet, learn, tags, onDoor, onSp
           const tag = tags[s];
           return (
             <button key={s} className={`spot ${s}`} style={boxStyle(theme.inside.objects[s][shape])} onClick={() => onSpot(s)}>
-              <Art html={art.objects[s]} />{s === 'pet' && pet === 'dirty' && <Stink />}
+              <Art html={art.objects[s]} />{s === 'pet' && pet === 'dirty' && <Stink front />}
               <span className="tag">{theme.words[s]}{tag && <em className={tag.alert ? 'is-alert' : ''}>{tag.text}</em>}</span>
             </button>
           );

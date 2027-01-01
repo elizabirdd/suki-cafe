@@ -28,7 +28,7 @@ export function Pet({ theme, openSettings }: { theme: Theme; openSettings: () =>
   const span = profile.care_days % 7 ? `${profile.care_days} days` : `${profile.care_days / 7} week${profile.care_days === 7 ? '' : 's'}`;
   return (
     <div className={`pet pet-is-${s.mood}`}>
-      <div className="portrait">{profile.pet_photo ? <img src={profile.pet_photo} alt={name} /> : theme.scene === '3d' ? <img className="cutout" src={petPicture(s.mood === 'dirty')} alt={name} /> : <span className="art" dangerouslySetInnerHTML={{ __html: cleanArt(theme.inside.objects.pet.art, 'pp-') }} />}{s.mood === 'dirty' && <Stink />}</div>
+      <div className="portrait">{profile.pet_photo ? <img src={profile.pet_photo} alt={name} /> : theme.scene === '3d' ? <img className="cutout" src={petPicture(s.mood === 'dirty')} alt={name} /> : <span className="art" dangerouslySetInnerHTML={{ __html: cleanArt(theme.inside.objects.pet.art, 'pp-') }} />}{s.mood === 'dirty' && <Stink front={!!profile.pet_photo || theme.scene !== '3d'} />}</div>
       <div>
         <h2>{name}</h2>
         {s.mood === 'dirty' && <p className="alert" role="status"><b>{name} is due a wash.</b> It has been {s.days} days, and the limit you set is {span}.</p>}
