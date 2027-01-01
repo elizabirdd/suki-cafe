@@ -20,7 +20,7 @@ export function sampleData(now = new Date()): Data {
   const today = startOfDay(now);
   const start = addDays(today, -((today.getDay() + 6) % 7) - 21); // so today is always in week 4
   const profile: Profile = {
-    ...emptyProfile(now), term_name: 'Sample term', term_start: toDay(start), pet_name: 'Mochi', onboarded: true, learn_url: '',
+    ...emptyProfile(now), term_name: 'Sample term', term_start: toDay(start), pet_name: 'suki', onboarded: true, learn_url: '',
     clubs: [
       { id: 'c1', name: 'Fintech Club', role: 'Subcommittee member', links: [] },
       { id: 'c2', name: 'White Hat Society', role: 'Strategic partnerships', links: [] },

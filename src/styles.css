@@ -71,6 +71,16 @@ h2 small, h3 small { font: 500 .9375rem/1.4 var(--body); color: var(--soft); mar
 .soon { position: absolute; inset: 0; display: grid; place-items: center; color: #3b342a; font-weight: 700; }
 .sparkles { position: absolute; inset: 0; pointer-events: none; }
 .sparkles svg { position: absolute; filter: drop-shadow(0 0 5px #ffdf8e); animation: twinkle 2.6s ease-in-out infinite; }
+.stink { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.stink path { stroke-linecap: round; } .stink .fume path { fill: none; }
+.stink .fume { animation: fume 3.4s ease-in-out infinite; }
+.stink .puff { transform-box: fill-box; transform-origin: 50% 50%; animation: puff 3.5s ease-out infinite; }
+.stink .wing { fill: rgb(255 255 255 / .85); stroke: #23281d; stroke-width: .8; }
+.stink .fly-1 { translate: 120px 12px; } .stink .fly-2 { translate: 180px 56px; }
+.stink .fly > g { animation: buzz 2.9s linear infinite; } .stink .fly-2 > g { animation-duration: 2.3s; animation-direction: reverse; }
+@keyframes fume { 0% { transform: translate(0, 16px); opacity: 0; } 25%, 60% { opacity: 1; } 50% { transform: translate(4px, 0); } 100% { transform: translate(-3px, -18px); opacity: 0; } }
+@keyframes puff { 0% { transform: translateY(20px) scale(.3); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-30px) scale(1.3); opacity: 0; } }
+@keyframes buzz { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(15px, -9px); } 40% { transform: translate(27px, 4px); } 60% { transform: translate(12px, 13px); } 80% { transform: translate(-7px, 7px); } }
 .corner { position: fixed; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); display: flex; gap: 10px; align-items: center; }
 .corner p { background: var(--paper); padding: .5em 1em; border-radius: 99px; font-size: .875rem; box-shadow: 0 1px 4px rgb(0 0 0 / .22); }
 .round { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); color: var(--ink); box-shadow: 0 1px 4px rgb(0 0 0 / .22); }

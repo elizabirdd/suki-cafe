@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Stink } from './Stink';
 import { SPOTS, type Spot } from '../lib/theme';
 import viewsJson from './cafe/views.json';
 import { matrix, Painter, point, project, type Cam, type Layer, type View } from './gl';
@@ -148,7 +149,7 @@ export function Scene3D({ theme, place, vars, fill, pet, tags, onDoor, onSpot, q
       {place === 'outside' ? <button key="door" data-spot="door" className="spot door" style={spotStyle('door')} onClick={enter} autoFocus><span className="tag">{theme.words.door}</span></button> : ([...SPOTS, 'tablet'] as const).map((s) => {
         if (s === 'tablet') return <button key={s} data-spot={s} className="spot tablet-spot" style={spotStyle(s)} onClick={() => onSpot(s)}><span className="tag">Overview</span></button>;
         const tag = tags[s];
-        return <button key={s} data-spot={s} className={`spot ${s}`} style={spotStyle(s)} onClick={() => onSpot(s)}>{s === 'pet' && pet === 'clean' && <Sparkles />}<span className="tag">{theme.words[s]}{tag && <em className={tag.alert ? 'is-alert' : ''}>{tag.text}</em>}</span></button>;
+        return <button key={s} data-spot={s} className={`spot ${s}`} style={spotStyle(s)} onClick={() => onSpot(s)}>{s === 'pet' && pet === 'clean' && <Sparkles />}{s === 'pet' && pet === 'dirty' && <Stink />}<span className="tag">{theme.words[s]}{tag && <em className={tag.alert ? 'is-alert' : ''}>{tag.text}</em>}</span></button>;
       })}
     </div>
   );

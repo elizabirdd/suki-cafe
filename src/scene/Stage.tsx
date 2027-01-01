@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { cleanArt, SPOTS, TALL, WIDE, type Box, type Spot, type Theme } from '../lib/theme';
+import { Stink } from './Stink';
 
 export type Fill = Record<string, string>;
 export type StageProps = {
@@ -67,7 +68,7 @@ export function Stage({ theme, place, vars, fill, pet, learn, tags, onDoor, onSp
           const tag = tags[s];
           return (
             <button key={s} className={`spot ${s}`} style={boxStyle(theme.inside.objects[s][shape])} onClick={() => onSpot(s)}>
-              <Art html={art.objects[s]} />
+              <Art html={art.objects[s]} />{s === 'pet' && pet === 'dirty' && <Stink />}
               <span className="tag">{theme.words[s]}{tag && <em className={tag.alert ? 'is-alert' : ''}>{tag.text}</em>}</span>
             </button>
           );

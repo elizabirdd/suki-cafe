@@ -7,6 +7,7 @@ import { useStore } from '../lib/store';
 import { cleanArt, type Theme } from '../lib/theme';
 import type { LearningState } from '../lib/useLearning';
 import { petPicture, sitesPicture, wallPicture } from '../scene/Scene3D';
+import { Stink } from '../scene/Stink';
 import './overview.css';
 
 type Place = 'menu' | 'board' | 'notepad' | 'links' | 'learn' | 'pet' | 'settings';
@@ -59,6 +60,7 @@ export function Overview({ theme, list, learning, go, back }: { theme: Theme; li
 
         <button className="card hero" onClick={() => go('pet')} style={{ backgroundImage: `url(${wallPicture})` }}>
           {profile.pet_photo ? <img className="is-photo" src={profile.pet_photo} alt="" /> : theme.scene === '3d' ? <img src={petPicture(pet.mood === 'dirty')} alt="" /> : <span className="art" dangerouslySetInnerHTML={{ __html: cleanArt(theme.inside.objects.pet.art, 'ov-') }} />}
+          {pet.mood === 'dirty' && <Stink />}
           <span className="glass"><b>{name}</b><span>{pet.mood === 'dirty' ? `Due a wash, ${pet.days} days` : pet.mood === 'clean' ? 'Fresh and clean' : 'Add the last wash'}</span></span>
         </button>
 
