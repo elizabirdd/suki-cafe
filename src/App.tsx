@@ -1,4 +1,4 @@
-import { Bone, BookOpenText, DoorOpen, GearSix, Key, NotePencil, Signpost, Target, X, type Icon } from '@phosphor-icons/react';
+import { Bone, BookOpenText, DoorOpen, GearSix, Key, NotePencil, Signpost, SquaresFour, Target, X, type Icon } from '@phosphor-icons/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { group, notices } from './lib/board';
 import { useCalendar } from './lib/calendar';
@@ -12,6 +12,7 @@ import { Learn } from './panels/Learn';
 import { Links } from './panels/Links';
 import { Menu } from './panels/Menu';
 import { Notepad } from './panels/Notepad';
+import { Overview } from './panels/Overview';
 import { Pet } from './panels/Pet';
 import { Settings } from './panels/Settings';
 import { SignIn } from './panels/SignIn';
@@ -21,7 +22,7 @@ import { Stage } from './scene/Stage';
 import { themeById } from './themes';
 import { COATS } from './themes/shiba';
 
-type View = Spot | 'settings' | 'signin';
+type View = Spot | 'settings' | 'signin' | 'tablet';
 const ICON: Record<Spot, Icon> = { menu: BookOpenText, board: Signpost, notepad: NotePencil, links: Key, learn: Target, pet: Bone };
 /** Short enough to fit six across a phone. */
 const SHORT: Record<Spot, string> = { menu: 'Modules', board: 'Deadlines', notepad: 'Clubs', links: 'Sites', learn: 'Study', pet: 'Pet' };
@@ -31,7 +32,7 @@ const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trim
 /** #/menu/abc → ['menu', 'abc']. The address keeps your place on reload, and Back closes a panel. */
 function readHash(): { place: 'outside' | 'inside'; view: View | null; sub: string } {
   const [a = '', b = ''] = location.hash.replace(/^#\/?/, '').split('/');
-  const view = ([...SPOTS, 'settings', 'signin'] as string[]).includes(a) ? (a as View) : null;
+  const view = ([...SPOTS, 'settings', 'signin', 'tablet'] as string[]).includes(a) ? (a as View) : null;
   return { place: view || a === 'counter' ? 'inside' : 'outside', view, sub: decodeURIComponent(b) };
 }
 
@@ -98,7 +99,7 @@ export function App() {
   const before = useRef<View | null>(null);
   useEffect(() => {
     if (view) { if (before.current !== view) { sheet.current?.focus(); sheet.current?.scrollTo(0, 0); } }
-    else if (before.current) document.querySelector<HTMLElement>(`.spot.${before.current}`)?.focus();
+    else if (before.current) document.querySelector<HTMLElement>(`.spot.${before.current}, .spot.${before.current}-spot`)?.focus();
     before.current = view;
     if (!view) return;
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) go('counter'); };
@@ -117,11 +118,17 @@ export function App() {
         <div className="corner">
           {mode === 'visitor' && <p>Sample data{previewOnly ? ' preview' : <>. {db ? <button className="link" onClick={() => go('signin')}>Sign in</button> : <button className="link" onClick={leaveSample}>Set up mine</button>}</>}</p>}
           {place === 'inside' && !profile.skip_outside && <button className="round" onClick={() => go('')} aria-label="Step outside"><DoorOpen size={22} /></button>}
+          {place === 'inside' && theme.scene !== '3d' && <button className="round" onClick={() => go('tablet')} aria-label="Overview"><SquaresFour size={22} /></button>}
           <button className="round" onClick={() => go('settings')} aria-label="Settings"><GearSix size={22} /></button>
         </div>
       )}
       {needsWelcome && <Welcome onDone={() => go('counter')} />}
-      {view && (
+      {view === 'tablet' && (
+        <div className="veil" onClick={(e) => { if (e.target === e.currentTarget) go('counter'); }}>
+          <div className="tablet" role="dialog" aria-modal="true" aria-label="Overview" tabIndex={-1} ref={sheet}><Overview theme={theme} list={list} learning={learning} go={go} back={() => go('counter')} /></div>
+        </div>
+      )}
+      {view && view !== 'tablet' && (
         <div className="veil" onClick={(e) => { if (e.target === e.currentTarget) go('counter'); }}>
           <div className={`sheet view-${view}`} role="dialog" aria-modal="true" aria-label={view === 'settings' ? 'Settings' : view === 'signin' ? 'Sign in' : theme.words[view]} tabIndex={-1} ref={sheet}>
             <nav className="bar" aria-label="Café">

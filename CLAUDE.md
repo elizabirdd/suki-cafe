@@ -29,4 +29,5 @@ Never ask for a password, and never commit `.env.local`.
 - The 3D café: `tools/cafe3d/build.py` is the model, `pack.py` turns renders into `src/scene/cafe/`. Don't edit files in `src/scene/cafe/` by hand.
 - The tracker file: `src/lib/tracker.ts` holds both the prompt and the checks on what comes back. Change them together. Its name on screen is the `TRACKER` constant.
 - Theme format: if you change `src/lib/theme.ts`, change the prompt in `src/themes/prompt.ts` to match. A test checks the built-in themes against the same rules as uploaded ones.
+- The tablet's overview is `src/panels/Overview.tsx`. It has its own look and its own colours, in `src/panels/overview.css`.
 - Colours come from theme variables (`--paper`, `--ink`, `--accent` …). Don't hard-code one in `src/styles.css`.

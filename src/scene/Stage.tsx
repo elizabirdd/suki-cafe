@@ -5,7 +5,7 @@ export type Fill = Record<string, string>;
 export type StageProps = {
   theme: Theme; place: 'outside' | 'inside'; vars: Record<string, string>; fill: Fill; pet: 'clean' | 'dirty' | 'unknown';
   learn: 'none' | 'started' | 'done'; tags: Partial<Record<Spot, { text: string; alert?: boolean }>>;
-  onDoor: () => void; onSpot: (spot: Spot) => void; quiet: boolean;
+  onDoor: () => void; onSpot: (spot: Spot | 'tablet') => void; quiet: boolean;
 };
 
 export function useCleanTheme(theme: Theme) {

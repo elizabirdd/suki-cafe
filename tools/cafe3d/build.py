@@ -199,6 +199,12 @@ def sheet(fn, nu, nv, mat, uv=True, thick=0):
     if thick: m = o.modifiers.new('s', 'SOLIDIFY'); m.thickness = thick
     return o
 
+def slab(w, h, t, r, mat, loc, rot, n=10):
+    """A thin plate with rounded corners, standing up and facing -Y before it is turned."""
+    ring = [(sx * (w / 2 - r) + r * math.cos(q), sz * (h / 2 - r) + r * math.sin(q)) for k, (sx, sz) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))) for q in np.linspace(k * math.pi / 2, (k + 1) * math.pi / 2, n)]
+    m = len(ring); v = [(x, y, z) for y in (-t / 2, t / 2) for x, z in ring]; o = put(mesh(v, [tuple(range(m)), tuple(reversed(range(m, 2 * m)))] + [(i, i + m, (i + 1) % m + m, (i + 1) % m) for i in range(m)]), mat, 'slab', loc=loc, rot=rot)
+    b = o.modifiers.new('b', 'BEVEL'); b.width = min(.0012, t * .3); b.segments = 2; return o
+
 # ---------- plants: every leaf is real geometry ----------
 def leafshape(kind, n=5):
     """Vertices of one leaf along +X, 1 long, cupped and drooping."""
@@ -285,6 +291,7 @@ def inside():
     # grinder, jars
     gx = mx + .56; box(gx - .08, gx + .08, 1.55, 1.78, .945, 1.25, BLACK, .02); lathe([(.05, 0), (.095, .16), (.095, .18), (.0, .185)], CLEAR, (gx, 1.66, 1.25)); lathe([(0, .0), (.048, .01), (.075, .1), (0, .105)], plain('beans', '#3a2114', .4, bump=1, scale=90), (gx, 1.66, 1.25))
     for i, x in enumerate(np.linspace(.35, 2.35, 9) if not TALL else np.linspace(-.35, 1.9, 10)):
+        if TALL and .45 < x < 1.1: continue   # the books go here
         h = [.17, .22, .15][i % 3]; lathe([(0, 0), (.055, 0), (.06, .01), (.06, h), (.045, h + .015), (.045, h + .03)], CLEAR, (x, 1.66 + .05 * (i % 2), .945), 32); lathe([(0, .006), (.054, .006), (.055, h * .72), (0, h * .74)], [COFFEE, SAGE, OAK['X'], PAPER][i % 4], (x, 1.66 + .05 * (i % 2), .945), 24); lathe([(0, h + .02), (.05, h + .02), (.05, h + .05), (0, h + .05)], OAK['X'], (x, 1.66 + .05 * (i % 2), .945), 24)
     # shelves
     sh = [(-2.55, -1.12), (1.28, 2.6)] if not TALL else [(-2.4, -1.2), (1.45, 2.6)]
@@ -358,14 +365,23 @@ def inside():
     a0, a1 = rt((-nw * .75, -nd_ * .3, .027)), rt((-nw * .1, nd_ * .25, .027)); rod(a0, a1, .0042, plain('pencil', '#c0562f', .4, coat=.4)); 
     BOXES['notepad'] = [rt((-nw, -nd_ / 2, 0)), rt((nw, nd_ / 2, .05))]
     # books and a cup
-    x, y = (1.3, .0) if not TALL else (.61, -.06); z = 1.0; k = 1 if not TALL else .82
+    x, y = (1.45, .03) if not TALL else (.74, 1.6); z = 1.0 if not TALL else .945; k = 1 if not TALL else 1.15
     for i, (c, t, w, d) in enumerate([('#33475c', .035, .25, .19), ('#e3d6b8', .028, .235, .175), ('#a8442f', .03, .22, .17), ('#8a9a7c', .024, .2, .155)]):
         w *= k; d *= k; ro = rng.uniform(-.16, .16); cv = plain('cover', c, .6, bump=.15, scale=200); m4 = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(ro, 4, 'Z')
         for zz in (z, z + t - .003): o = box(-w / 2, w / 2, -d / 2, d / 2, zz, zz + .003, cv, .001); o.matrix_world = m4 @ Matrix.Translation(o.location)
         o = box(-w / 2, w / 2, -d / 2, -d / 2 + .004, z, z + t, cv, .0015); o.matrix_world = m4 @ Matrix.Translation(o.location); o = box(-w / 2 + .004, w / 2 - .004, -d / 2 + .004, d / 2 - .005, z + .003, z + t - .003, PAPER, 0); o.matrix_world = m4 @ Matrix.Translation(o.location); z += t
-    cup(x - .01, y, z, CREAM, .043, .07, handle=.3); BOXES['learn'] = [(x - .14 * k, y, 1.0), (x + .15 * k, y, z + .09)]
+    cup(x - .01, y, z, CREAM, .043, .07, handle=.3); BOXES['learn'] = [(x - .14 * k, y, 1.0 if not TALL else .945), (x + .15 * k, y, z + .09)]
     if not TALL:
         pot(2.0, .1, 1.0, .075, .13, CREAM); rubber((2.0, .1, 1.11), .34, 20, .15); pot(-1.55, .05, 1.0, .08, .13, TERRA); fern((-1.55, .05, 1.12), .27, 22)
+
+def tablet():
+    """The tablet that takes orders, on an aluminium stand."""
+    global LAYER
+    LAYER = 'tablet'; x, y, w = (1.05, -.2, .30) if not TALL else (.55, -.12, .255); h = w * .72; a = .5; c = Vector((x, y, 1.022 + h / 2 * math.cos(a) + .012)); R = Euler((-a, 0, .0)).to_matrix(); at = lambda px, py, pz: tuple(c + R @ Vector((px, py, pz)))
+    alu = plain('alu', '#c9c8c6', .3, 1.)
+    slab(w, h, .0075, .014, alu, c, (-a, 0, 0)); slab(w - .004, h - .004, .001, .0125, plain('bezel', '#08090a', .08, coat=1), at(0, -.0042, 0), (-a, 0, 0))
+    lathe([(0, 0), (.062, 0), (.065, .003), (.065, .007), (.062, .009), (0, .009)], alu, (x, y + .05, 1.0), 64, scale=w / .29); tube([(x, y + .06, 1.006), (x, y + .085, 1.0 + h * .35), at(0, .006, .01)], .008, alu); box(x - w * .3, x + w * .3, c.y - .5 * h * math.sin(a) - .016, c.y - .5 * h * math.sin(a) + .006, c.z - h / 2 * math.cos(a) - .011, c.z - h / 2 * math.cos(a) - .004, alu, .002)
+    b = .0095; QUADS['tablet'] = [at(sx * (w / 2 - b), -.0055, sz * (h / 2 - b)) for sz in (1, -1) for sx in (-1, 1)]; BOXES['tablet'] = [at(-w / 2, 0, -h / 2), at(w / 2, 0, h / 2)]
 
 def front():
     global LAYER
@@ -500,7 +516,7 @@ def dog(cam, tx, kind):
 # ---------- render ----------
 def main():
     global LAYER
-    inside()
+    inside(); tablet()
     front() if VIEW == 'outside' else window_shadow()
     light(); cam, tx = camera()
     dogs = {k: dog(cam, tx, k) for k in (('clean', 'dirty') if VIEW == 'inside' else ('clean',))}
@@ -509,8 +525,8 @@ def main():
     r = S.render; r.engine = 'CYCLES'; cy = S.cycles; cy.device = 'CPU'; cy.samples = SPP; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .02; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.max_bounces = 7; cy.diffuse_bounces = 4; cy.transparent_max_bounces = 16; cy.caustics_reflective = cy.caustics_refractive = False; cy.sample_clamp_indirect = 6; cy.film_transparent_glass = True
     r.resolution_x, r.resolution_y = int(SIZE[0] * SCALE), int(SIZE[1] * SCALE); r.use_persistent_data = True; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; r.film_transparent = True
     look = ('AgX', 'AgX - Medium High Contrast'); S.view_settings.view_transform = look[0]; S.view_settings.look = look[1]; S.view_settings.exposure = .35 if VIEW == 'outside' else .55
-    layers = {'outside': ['room', 'lamps', 'bar', 'door', 'facade', 'props'], 'inside': ['room', 'lamps', 'counter', 'stools', 'things', 'clean', 'dirty']}[VIEW]
-    merge = {'bar': ('counter', 'stools', 'things')} if VIEW == 'outside' else {}
+    layers = {'outside': ['room', 'lamps', 'bar', 'door', 'facade', 'props'], 'inside': ['room', 'lamps', 'counter', 'stools', 'things', 'tablet', 'clean', 'dirty']}[VIEW]
+    merge = {'bar': ('counter', 'stools', 'things', 'tablet')} if VIEW == 'outside' else {}
     objs = [o for o in S.objects if 'L' in o]; dg = bpy.context.evaluated_depsgraph_get(); inv = cam.matrix_world.inverted(); rot = cam.matrix_world.to_3x3(); eye = cam.matrix_world.translation
     gw, gh = (160, 100) if not TALL else (90, 160); info = {'fov': tx, 'aspect': SIZE[0] / SIZE[1], 'grid': [gw, gh], 'layers': [], 'quads': {k: [[round(c, 4) for c in inv @ Vector(p)] for p in q] for k, q in QUADS.items()}, 'boxes': {}}
     for k, (a, b) in BOXES.items():
@@ -530,10 +546,16 @@ def main():
         ix = nd.distance_transform_edt(np.isnan(D), return_distances=False, return_indices=True); D = D[ix[0], ix[1]]
         D = nd.median_filter(D, 3); D.astype('<f4').tofile(f'{OUT}/{name}.depth'); info['layers'].append(name)
         if ONLY and name not in ONLY: continue
-        isdog = name in dogs and VIEW == 'inside'
+        isdog = name in dogs and VIEW == 'inside'; alone = name == 'tablet'
         for o in objs:
             o.visible_camera = o['L'] in mine; o.hide_render = (VIEW == 'inside' and o['L'] in dogs and o['L'] != (name if isdog else 'none'))
-        if isdog:   # the photo keeps its own light and colour; only its shadow is ray traced
+        if alone:
+            r.filepath = f'{OUT}/{name}-photo.png'; bpy.ops.render.render(write_still=True)
+            hid = {o: o.hide_render for o in objs}
+            for o in objs: o.hide_render = o not in mem and o is not COUNTER; o.visible_camera = o is COUNTER
+            COUNTER.is_shadow_catcher = True; r.filepath = f'{OUT}/{name}-shadow.png'; bpy.ops.render.render(write_still=True); COUNTER.is_shadow_catcher = False; COUNTER.visible_camera = False
+            for o in objs: o.hide_render = hid[o]
+        elif isdog:   # the photo keeps its own light and colour; only its shadow is ray traced
             d = dogs[name]; hid = {o: o.hide_render for o in objs}
             S.view_settings.view_transform = 'Standard'; S.view_settings.look = 'None'; ex = S.view_settings.exposure; S.view_settings.exposure = 0; sp = cy.samples; cy.samples = 24
             r.filepath = f'{OUT}/{name}-photo.png'; bpy.ops.render.render(write_still=True)

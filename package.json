@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource-variable/hanken-grotesk": "^6.0.2",
     "@fontsource/klee-one": "^6.0.1",
     "@fontsource/shippori-mincho": "^6.0.1",
     "@fontsource/zen-maru-gothic": "^6.0.1",

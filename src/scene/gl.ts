@@ -8,7 +8,7 @@ export type V3 = [number, number, number];
 export type View = {
   fov: number; aspect: number; grid: number[];
   layers: { name: string; box: number[]; near: number; far: number; depth: string }[];
-  spots: Partial<Record<Spot | 'door', { box: number[]; z: number }>>;
+  spots: Partial<Record<Spot | 'door' | 'tablet', { box: number[]; z: number }>>;
   quads: Record<string, number[][]>;
 };
 export type Cam = { x: number; y: number; z: number; pivot: number; zoom: number };

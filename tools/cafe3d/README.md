@@ -12,4 +12,6 @@ python pack.py renders work ../../src/scene/cafe
 
 `work` also needs the pet: `clean.png`, `dirty.png` (cut out, see-through) and `clean_z.png`, `dirty_z.png` (depth, white is near).
 
+`grade.py` sets the colour mood while packing. For a warmer or cooler café, change its three numbers and pack again. No new render is needed.
+
 Render all four views before packing: `inside` and `outside`, each `wide` and `tall`. To redo only some layers, name them last, such as `clean,dirty`.

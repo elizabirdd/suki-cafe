@@ -1,3 +1,4 @@
+import '@fontsource-variable/hanken-grotesk/wght.css';
 import '@fontsource/klee-one/latin-600.css';
 import '@fontsource/shippori-mincho/latin-600.css';
 import '@fontsource/shippori-mincho/latin-700.css';
